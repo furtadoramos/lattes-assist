@@ -62,22 +62,73 @@ jobs:
             sudo chgrp "$(id -gn)" /dev/kvm
             sudo chmod g+rw /dev/kvm
           fi
-          printf 'no\n' | avdmanager create avd --name la35 --package "$IMAGE" --force
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/la-android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME/la35.avd"
+          test -f "$ANDROID_HOME/system-images/android-35/default/x86_64/system.img"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/la35.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/la35.ini"
+          cat > "$ANDROID_AVD_HOME/la35.avd/config.ini" <<'AVD'
+          AvdId = la35
+          PlayStore.enabled = false
+          abi.type = x86_64
+          avd.ini.displayname = la35
+          avd.ini.encoding = UTF-8
+          disk.dataPartition.size = 6442450944
+          fastboot.forceColdBoot = yes
+          hw.audioInput = no
+          hw.audioOutput = no
+          hw.camera.back = none
+          hw.camera.front = none
+          hw.cpu.arch = x86_64
+          hw.cpu.ncore = 2
+          hw.gpu.enabled = yes
+          hw.gpu.mode = software
+          hw.gps = no
+          hw.initialOrientation = Portrait
+          hw.keyboard = yes
+          hw.lcd.density = 160
+          hw.lcd.height = 844
+          hw.lcd.width = 392
+          hw.mainKeys = no
+          hw.ramSize = 2048
+          hw.sensors.orientation = no
+          hw.sensors.proximity = no
+          hw.showMemoryPressure = no
+          hw.sdCard = no
+          image.sysdir.1 = system-images/android-35/default/x86_64/
+          runtime.network.latency = none
+          runtime.network.speed = full
+          showDeviceFrame = no
+          skin.dynamic = yes
+          tag.display = Default
+          tag.id = default
+          vm.heapSize = 256
+          AVD
+          emulator -list-avds | grep -x la35
           adb start-server
-          emulator -avd la35 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu swiftshader_indirect -port 5554 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator -avd la35 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu software -camera-back none -camera-front none -cores 2 -memory 2304 -port 5554 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMU=$!
           trap 'adb -s emulator-5554 emu kill >/dev/null 2>&1 || kill "$EMU" || true' EXIT
           export ANDROID_SERIAL=emulator-5554
-          if ! timeout 360 bash -c 'adb wait-for-device && until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'; then
-            tail -35 "$RUNNER_TEMP/emulator.log"
-            exit 1
-          fi
+          for try in {1..70}; do
+            if ! kill -0 "$EMU" 2>/dev/null; then tail -55 "$RUNNER_TEMP/emulator.log"; exit 1; fi
+            if [[ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ]]; then break; fi
+            if (( try % 10 == 0 )); then adb devices; tail -5 "$RUNNER_TEMP/emulator.log"; fi
+            sleep 3
+          done
+          timeout 10 adb shell getprop sys.boot_completed | grep -q '1' 
+          timeout 75 bash -c 'until adb shell cmd package list packages 2>/dev/null | grep -F com.android.settings ; do sleep 2; done'
           adb shell getprop ro.build.version.release
           adb shell getprop ro.build.version.sdk
           adb shell input keyevent 224
           adb shell wm dismiss-keyguard
-          adb shell svc wifi disable
-          adb shell svc data disable
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell svc wifi disable || true
+          adb shell svc data disable || true
           adb install "$APK"
           adb shell pm path "$ID" | grep -F 'package:'
           adb shell am start -W -n "$ID/.MainActivity"
@@ -93,6 +144,8 @@ jobs:
             fi
             sleep 3
           done
+          adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head || true
+          head -c 1800 "$RUNNER_TEMP/la-window.xml" || true
           adb logcat -d -s AndroidRuntime:E chromium:E | tail -25
           echo 'O UI Automator não confirmou a tela de entrada.' >&2
           exit 1

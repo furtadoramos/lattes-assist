@@ -1,0 +1,98 @@
+name: Android 2.0.0 - build e instalação com chave de teste
+on:
+  push:
+    branches: ["android/v2.0.0"]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    env:
+      ID: br.com.lattesassist.app
+      APK: dist/LattesAssist-2.0.0.apk
+      ASSETS_SHA256: e72358c042ef7199c6bd44ac0f1da0e46ade9a6f2c1f5132b11a226ddb12d9f0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Compilar fontes e conferir recursos com a distribuição assinada
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          mkdir -p web
+          cp -R ./*.js ./*.css ./*.html manifest.webmanifest icons vendor web/
+          bash buildtools/prepare.sh
+          bash buildtools/prepare-assets.sh
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          export LA_KEYSTORE="$keys/test.p12" LA_KEY_ALIAS=probe LA_PASS_FILE="$keys/password"
+          openssl rand -hex 32 > "$LA_PASS_FILE"
+          keytool -genkeypair -alias "$LA_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10 -keystore "$LA_KEYSTORE" -storetype PKCS12 -storepass:file "$LA_PASS_FILE" -dname 'CN=Ephemeral Android CI'
+          bash buildtools/build.sh android/app/src/main dist
+          buildtools/build-tools/aapt2 dump badging "$APK" > "$RUNNER_TEMP/manifest.txt"
+          grep -F "package: name='$ID' versionCode='1' versionName='2.0.0'" "$RUNNER_TEMP/manifest.txt"
+          grep -E '^(minSdkVersion|targetSdkVersion|launchable-activity|uses-permission):' "$RUNNER_TEMP/manifest.txt"
+          python3 - <<'PY'
+          from hashlib import sha256
+          from zipfile import ZipFile
+          import os
+          with ZipFile(os.environ['APK']) as z:
+              names=sorted(n for n in z.namelist() if n.startswith('assets/') and not n.endswith('/'))
+              manifest=''.join(sha256(z.read(n)).hexdigest()+'  '+n+'\n' for n in names)
+              digest=sha256(manifest.encode()).hexdigest()
+              print(len(names),'ativos. SHA-256 do manifesto de recursos',digest)
+              print('SHA-256 do DEX',sha256(z.read('classes.dex')).hexdigest())
+              if digest!=os.environ['ASSETS_SHA256']:raise SystemExit('Recursos diferentes dos verificados no APK de distribuição')
+          PY
+
+      - name: Instalar e abrir em Android 15 com WebView
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          IMAGE='system-images;android-35;default;x86_64'
+          sdkmanager --install 'platform-tools' 'emulator' "$IMAGE"
+          test -e /dev/kvm
+          if [[ ! -w /dev/kvm ]]; then
+            sudo chgrp "$(id -gn)" /dev/kvm
+            sudo chmod g+rw /dev/kvm
+          fi
+          printf 'no\n' | avdmanager create avd --name la35 --package "$IMAGE" --force
+          adb start-server
+          emulator -avd la35 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu swiftshader_indirect -port 5554 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          EMU=$!
+          trap 'adb -s emulator-5554 emu kill >/dev/null 2>&1 || kill "$EMU" || true' EXIT
+          export ANDROID_SERIAL=emulator-5554
+          if ! timeout 360 bash -c 'adb wait-for-device && until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'; then
+            tail -35 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
+          adb shell getprop ro.build.version.release
+          adb shell getprop ro.build.version.sdk
+          adb shell input keyevent 224
+          adb shell wm dismiss-keyguard
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb install "$APK"
+          adb shell pm path "$ID" | grep -F 'package:'
+          adb shell am start -W -n "$ID/.MainActivity"
+          adb shell dumpsys webviewupdate | grep -F 'Current WebView package'
+          for try in {1..12}; do
+            if adb shell uiautomator dump /data/local/tmp/la-window.xml >/dev/null 2>&1 &&
+               adb exec-out cat /data/local/tmp/la-window.xml > "$RUNNER_TEMP/la-window.xml" &&
+               grep -q 'android.webkit.WebView' "$RUNNER_TEMP/la-window.xml" &&
+               grep -qi 'esqueci minha senha' "$RUNNER_TEMP/la-window.xml"; then
+              adb shell pidof "$ID"
+              echo 'Conferência concluída. Atividade aberta, WebView e recuperação de senha visíveis sem login nem rede.'
+              exit 0
+            fi
+            sleep 3
+          done
+          adb logcat -d -s AndroidRuntime:E chromium:E | tail -25
+          echo 'O UI Automator não confirmou a tela de entrada.' >&2
+          exit 1

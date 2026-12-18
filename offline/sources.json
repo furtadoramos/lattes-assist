@@ -1,0 +1,62 @@
+{
+  "tesseract.js.tgz": {
+    "url": "https://registry.npmjs.org/tesseract.js/-/tesseract.js-7.0.0.tgz",
+    "sha256": "9a93bf51c3387f945d10a24bf8b3a4bf2e45c7c7161b8242aafbaf9d3c4b606a",
+    "license": "Apache-2.0"
+  },
+  "tesseract.js-core.tgz": {
+    "url": "https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-7.0.0.tgz",
+    "sha256": "ba584355515eaff877552022853c0e71f2cb70466e759d1d6940484929718ee0",
+    "license": "Apache-2.0"
+  },
+  "pdfjs-dist.tgz": {
+    "url": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.2.108.tgz",
+    "sha256": "b3e68d5cda70551a90b3f771419d379e20fc788ce056fa32de73608e01df47f4",
+    "license": "Apache-2.0"
+  },
+  "buffer.tgz": {
+    "url": "https://registry.npmjs.org/buffer/-/buffer-6.0.3.tgz",
+    "sha256": "555b6f49224afcf6b2c5a9aea7cd34a7f443f395b10532bc5580022d57aa51f5",
+    "license": "MIT"
+  },
+  "base64-js.tgz": {
+    "url": "https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz",
+    "sha256": "b1b7a945b52685269083425216d6597e33d97bf21699d656e92fdb3eb5210a85",
+    "license": "MIT"
+  },
+  "regenerator-runtime.tgz": {
+    "url": "https://registry.npmjs.org/regenerator-runtime/-/regenerator-runtime-0.13.11.tgz",
+    "sha256": "96a0a849ceb83d2cd717d775dc60ddb7c2384564f76a75d0d1e6849af04c2b8c",
+    "license": "MIT"
+  },
+  "ieee754.tgz": {
+    "url": "https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz",
+    "sha256": "8ef14b9b397e339db89db97881fb714f49319d8f0eb1275901f45567b28f9dac",
+    "license": "BSD-3-Clause"
+  },
+  "zlibjs.tgz": {
+    "url": "https://registry.npmjs.org/zlibjs/-/zlibjs-0.3.1.tgz",
+    "sha256": "f0f47a703ce0ec4f254c1ae5da122cb02cc8048088d8064eb793a1c60d78521b",
+    "license": "MIT"
+  },
+  "idb-keyval.tgz": {
+    "url": "https://registry.npmjs.org/idb-keyval/-/idb-keyval-6.2.2.tgz",
+    "sha256": "72cf7bc3c06a0ed615394dee4757620b742eee7019a6781ed54e7167d2294385",
+    "license": "Apache-2.0"
+  },
+  "wasm-feature-detect.tgz": {
+    "url": "https://registry.npmjs.org/wasm-feature-detect/-/wasm-feature-detect-1.8.0.tgz",
+    "sha256": "38f4cfa553680956123a8c0e5a586d54087e932d65a9c649953a0b1b83026bbc",
+    "license": "Apache-2.0"
+  },
+  "por-official": {
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/por.traineddata",
+    "sha256": "c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb",
+    "license": "Apache-2.0"
+  },
+  "license-por": {
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "license": "Apache-2.0"
+  }
+}

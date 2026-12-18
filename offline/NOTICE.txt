@@ -1,0 +1,7 @@
+Lattes Assist • Leitura local de documentos no Android
+
+A leitura de PDFs usa PDF.js 6.2.108, da Mozilla e colaboradores, na versão de compatibilidade do pacote pdfjs-dist. A leitura de imagens usa Tesseract.js 7.0.0 e Tesseract.js-core 7.0.0, do projeto Naptha e colaboradores. O modelo por.traineddata provém de tesseract-ocr/tessdata_fast, versão 4.1.0. Os três projetos são licenciados sob Apache 2.0.
+
+Os arquivos de terceiros foram copiados sem alterações. O código de integração do aplicativo determina os caminhos locais. O aplicativo não inclui o interpretador de scripts QuickJS para formulários PDF.
+
+A pasta licenses contém os termos das bibliotecas e do modelo e um índice das fontes com suas assinaturas SHA-256. idb-keyval adota os termos do Apache 2.0 disponíveis em licenses/tessdata_fast.txt. As subpastas cmaps, iccs, standard_fonts e wasm trazem os termos de seus componentes individuais. Os avisos dos módulos JavaScript empacotados pelo Tesseract.js acompanham os arquivos minificados.

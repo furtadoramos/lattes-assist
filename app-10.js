@@ -1,6 +1,6 @@
 function exportDiff(){
   if(!state.diffReport)return;
-  const rows=['# Diff XML — Lattes Assist v1.9.0','',`Gerado em: ${new Date().toLocaleString('pt-BR')}`,''];
+  const rows=['# Diff XML — Lattes Assist v2.0.0','',`Gerado em: ${new Date().toLocaleString('pt-BR')}`,''];
   const max=Math.max(state.diffReport.left.length,state.diffReport.right.length);
   for(let i=0;i<max;i++){
     const l=state.diffReport.left[i],r=state.diffReport.right[i];

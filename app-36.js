@@ -1,5 +1,5 @@
 const POP_SOURCE='Publish or Perish';
-const POP_INTEROP_VERSION='1.9.0-pop1';
+const POP_INTEROP_VERSION='2.0.0-pop1';
 
 function popStripBom(text){return String(text??'').replace(/^\uFEFF/,'')}
 function popCleanText(v){return String(v??'').replace(/\u0000/g,'').trim()}
@@ -154,7 +154,7 @@ function removePopImport(){if(!confirm('Remover a proveniência e os registros q
 
 function rebindExternalScanPreservingPop(){const old=document.getElementById('scanExternal');if(!old||old.dataset.popPreserve==='1'||typeof scanExternal!=='function')return;const original=scanExternal,b=old.cloneNode(true);b.dataset.popPreserve='1';old.replaceWith(b);b.addEventListener('click',async()=>{const token=externalContextToken(),snapshots=popCandidates().map(x=>JSON.parse(JSON.stringify(x)));await original();if(!token||token!==externalContextToken())return;for(const s of snapshots)restorePopCandidate(s);if(snapshots.length&&!state.externalSources.includes(POP_SOURCE))state.externalSources.push(POP_SOURCE);save();renderAll();renderExternal();renderPopSummary()})}
 function enhancePopRender(){if(typeof renderExternal!=='function'||renderExternal.__popEnhanced)return;const original=renderExternal;const wrapped=function(){const out=original.apply(this,arguments);ensurePopUi();renderPopSummary();return out};wrapped.__popEnhanced=true;renderExternal=wrapped}
-function popBetaBranding(){const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v1.9.0 · Publish or Perish';const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v1.9.0';const meta=document.querySelector('#rc5AccountStrip .rc5-meta div:last-child');if(meta)meta.textContent='v1.9.0';document.title='Lattes Assist v1.9.0'}
+function popBetaBranding(){const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v2.0.0 · Publish or Perish';const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v2.0.0';const meta=document.querySelector('#rc5AccountStrip .rc5-meta div:last-child');if(meta)meta.textContent='v2.0.0';document.title='Lattes Assist v2.0.0'}
 
 globalThis.LattesPopInterop={parsePopJson,parsePopJsonl,parsePopCsv,parsePopRis,detectPopFormat,parsePopFileText,normalizePopRecord,recordsToPopRis,popRisRecord};
 if(typeof document!=='undefined'&&typeof state!=='undefined'){

@@ -50,9 +50,9 @@ rc3SaveEncryptedCloud=async function(){
 saveCloudSnapshot=rc3SaveEncryptedCloud;
 
 function rc3BrandingFinal(){
-  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v1.9.0';
-  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v1.9.0';
-  const footer=document.querySelector('.footer');if(footer)footer.textContent=footer.textContent.replace('Lattes Assist v1.6','Lattes Assist v1.9.0');
+  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v2.0.0';
+  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v2.0.0';
+  const footer=document.querySelector('.footer');if(footer)footer.textContent=footer.textContent.replace('Lattes Assist v1.6','Lattes Assist v2.0.0');
 }
 function rc3RebindCloudSave(){
   const old=$('#cloudSave');if(!old)return;

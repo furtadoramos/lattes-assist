@@ -1,7 +1,7 @@
 /* O armazenamento de caches é compartilhado por todas as páginas da origem.
    O caminho completo do escopo distingue a raiz, beta, rc e demais projetos. */
 'use strict';
-const VERSION = '1.9.0';
+const VERSION = '2.0.0';
 const BASE = new URL(self.registration.scope);
 const PREFIX = 'lattes-assist:shell:' + encodeURIComponent(BASE.pathname) + ':';
 const CURRENT = PREFIX + VERSION;
@@ -10,9 +10,9 @@ const numbered = (prefix, count, extension) => Array.from(
   {length: count}, (_, i) => prefix + String(i + 1).padStart(2, '0') + extension
 );
 const files = [
-  'styles.css', 'rc6.css', 'bootstrap.js', 'install.js', 'manifest.webmanifest',
+  'styles.css', 'rc6.css', 'mobile.css', 'bootstrap.js', 'install.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'vendor/supabase.js',
-  ...numbered('body-', 5, '.html'), ...numbered('app-', 42, '.js')
+  ...numbered('body-', 5, '.html'), ...numbered('app-', 45, '.js')
 ];
 const assets = new Map(files.map(name => {
   const key = url(name + '?v=' + VERSION);
@@ -34,7 +34,11 @@ async function installShell() {
   const requests = [...shell].map(resource => new Request(resource, {
     cache: 'reload', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'
   }));
-  await cache.addAll(requests);
+  try { await cache.addAll(requests); }
+  catch (firstError) {
+    await new Promise(resolve=>setTimeout(resolve,1200));
+    await cache.addAll(requests.map(r=>new Request(r.url,{cache:'reload',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'})));
+  }
   for (const resource of shell) {
     const res = await cache.match(resource);
     const type = res?.headers.get('content-type') || '';

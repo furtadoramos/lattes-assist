@@ -150,7 +150,7 @@ function parseLattes(text,sourceName='curriculo.xml',digest=''){
     throw new Error('Selecione um XML do Currículo Lattes com a identificação do titular. Os dados anteriores foram preservados.');
   const lattesId=attr(root,'NUMERO-IDENTIFICADOR');
   const revision=digest||(sourceName==='demonstracao.xml'&&text===demoXml?'demo-1.9.0':crypto.randomUUID());
-  const cv={name,lattesId,updated:attr(root,'DATA-ATUALIZACAO'),sourceName,revision,importedAt:new Date().toISOString(),parserVersion:'1.9.0',
+  const cv={name,lattesId,updated:attr(root,'DATA-ATUALIZACAO'),sourceName,revision,importedAt:new Date().toISOString(),parserVersion:'2.0.0',
     orcid:attr(dg,'ORCID-ID','ORCID','ID-ORCID').replace(/^https?:\/\/orcid\.org\//i,'')};
   const articles=[...xml.querySelectorAll('ARTIGO-PUBLICADO')].map(readArticle).filter(a=>a.title);
   const records=parseIntegralRecords(xml),relations=collectRelations(xml,records);

@@ -1,5 +1,5 @@
 // Password recovery uses the single auth listener registered at client creation.
-const PASSWORD_RECOVERY_VERSION='1.9.0';
+const PASSWORD_RECOVERY_VERSION='2.0.0';
 let recoveryOwner='',recoveryBusy=false,recoveryVerifying=false,recoveryTimer=0,recoveryEpoch=0;
 
 function recoveryUrlHasIntent(href){

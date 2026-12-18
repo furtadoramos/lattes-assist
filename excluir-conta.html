@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exclusão de conta e atendimento · Lattes Assist</title><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pxdrxyrbjfdrdjzjttif.supabase.co; base-uri 'none'; form-action 'none'"><link rel="stylesheet" href="atendimento.css?v=2.0.0"><link rel="icon" href="icons/icon-192.png?v=2.0.0"></head><body><header><nav><img src="icons/icon-192.png?v=2.0.0" alt=""><a href="./">Lattes Assist</a><span>Android e web</span></nav></header><main><h1>Exclusão de conta e atendimento</h1>
+
+<p>Você pode solicitar a exclusão da sua conta do Lattes Assist e dos dados associados diretamente neste navegador. Não é preciso ter o aplicativo instalado. O mesmo formulário atende pedidos de privacidade e suporte.</p>
+<aside id="consequencias"><strong>Antes de solicitar a exclusão</strong><br>Faça o backup do que quiser conservar e pause a sincronização nos seus dispositivos. A exclusão abrange o cadastro, as preferências, as revisões, os documentos e os cofres remotos. Ela não altera o currículo oficial do CNPq.</aside>
+<h2>Enviar um pedido</h2>
+<p>Confirme sua identidade com os dados de acesso ao Lattes Assist. Nunca digite aqui a senha do CNPq ou a do cofre.</p>
+<form id="request" method="post">
+<label>Assunto<select id="subject"><option value="excluir_conta">Excluir minha conta e os dados</option><option value="privacidade">Dados pessoais e privacidade</option><option value="suporte">Suporte técnico</option></select></label>
+<label>E-mail de acesso<input type="email" autocomplete="username" required id="email" maxlength="254"></label>
+<label>Senha do Lattes Assist<input type="password" id="password" autocomplete="current-password" required></label>
+<label>Mensagem opcional<textarea id="detail" rows="3" maxlength="700" placeholder="Não inclua documentos ou senhas."></textarea></label>
+<label id="confirmation"><input id="confirm" type="checkbox" required> Quero solicitar a exclusão da minha conta e dos dados remotos. Entendo que a exclusão concluída é irreversível.</label>
+<button type="submit" id="send">Solicitar exclusão</button><output role="status" id="receipt" aria-live="polite"></output>
+</form>
+<p><a href="./?recover=1">Recuperar a senha de acesso</a></p>
+<h2>O que acontece em seguida</h2>
+<p>Guarde o protocolo. O pedido é registrado para atendimento pela administração do Lattes Assist. A exclusão não acontece no ato do envio. A equipe verifica a solicitação e utiliza o e-mail cadastrado para contato. Enquanto houver pedido aberto para o mesmo assunto, o formulário devolve o protocolo existente.</p>
+<p>Depois de conferir seu backup, limpe os dados do aplicativo e do site nos aparelhos que utiliza. Remova separadamente os downloads que não deseja conservar. A <a href="privacidade.html">política de privacidade</a> explica a retenção de registros pelos provedores.</p>
+
+</main><footer><a href="./">Abrir o aplicativo</a><a href="privacidade.html">Privacidade</a><a href="excluir-conta.html">Excluir conta</a><a href="excluir-conta.html?tipo=suporte">Suporte</a></footer><script src="vendor/supabase.js?v=2.0.0"></script><script src="atendimento.js?v=2.0.0"></script></body></html>

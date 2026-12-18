@@ -1,25 +1,20 @@
-# Lattes Assist v1.9.0
+# Lattes Assist 2.0.0
 
-[Abrir a aplicação](https://furtadoramos.github.io/lattes-assist/?v=1.9.0) · [Recuperar senha](https://furtadoramos.github.io/lattes-assist/?recover=1&v=1.9.0) · [Instalação](https://furtadoramos.github.io/lattes-assist/instalar.html?v=1.9.0)
+[Abrir](https://furtadoramos.github.io/lattes-assist/?v=2.0.0) · [Instalar pelo navegador](https://furtadoramos.github.io/lattes-assist/instalar.html?v=2.0.0) · [Recuperar acesso](https://furtadoramos.github.io/lattes-assist/?recover=1&v=2.0.0) · [Privacidade](https://furtadoramos.github.io/lattes-assist/privacidade.html) · [Atendimento e exclusão de conta](https://furtadoramos.github.io/lattes-assist/excluir-conta.html)
 
-O Lattes Assist auxilia a revisão do currículo. Ele trabalha com uma cópia do XML, comprovantes e referências bibliográficas. A submissão do currículo permanece sob controle do titular na Plataforma Lattes.
+Ferramenta independente para conferir cópias do Currículo Lattes, organizar comprovantes e consultar referências bibliográficas. O titular decide o que enviar à [Plataforma Lattes do CNPq](https://lattes.cnpq.br/). Esta ferramenta não realiza submissões ao CNPq.
 
-## Uso após a atualização
+## Trabalhar em mais de um aparelho
 
-1. Entre com a conta habitual no mesmo perfil do navegador. Conserve o armazenamento local e, antes de trocar de titular, exporte uma cópia de segurança.
-2. Se a versão anterior deixou operações na Fila, confira a identificação das obras. Reimporte o XML original para trabalhar com a cópia de reconstrução. Operações antigas sem vínculo comprovado ficam suspensas para conferência. O painel oferece a exportação das operações suspensas.
-3. Confira o comparativo antes de usar um XML reconstruído. Gere novamente qualquer pacote baixado antes da atualização e revise eventuais alterações feitas em versões anteriores.
+1. Faça um backup no dispositivo em que o currículo está mais atualizado. Use a mesma conta nos dois aparelhos.
+2. Abra **Sincronizar dispositivos** pelo ícone de sincronização ou na seção de fontes. Defina uma senha de sincronização de pelo menos 12 caracteres, confirme o consentimento e ative a sessão. Aguarde a confirmação da revisão.
+3. No outro dispositivo, ative a sincronização usando a mesma senha. Quando não há dados locais, o aplicativo pode trazer a revisão publicada. Em caso de divergência, escolha qual cópia integral deseja manter. Não há fusão automática de duas edições conflitantes.
+4. Use **Sincronizar agora** e confira o estado antes de encerrar. A sincronização verifica alterações enquanto a sessão está ativa com o app aberto. Ao fechar, reabra o painel para autorizar novamente. O servidor mantém a referência à revisão corrente e à anterior.
 
-## Mudanças na versão 1.9.0
+A senha da conta, a do cofre manual e a de sincronização têm funções distintas. Recuperar o acesso por e-mail não recupera as senhas de cifragem. Preserve uma cópia de segurança independente. O navegador e o pacote Android têm áreas locais separadas.
 
-- Validação da estrutura do XML e da identidade do titular, com correspondência dos artigos por dados bibliográficos. A posição na lista deixou de determinar o alvo de uma alteração.
-- Revisões e exclusões de documentos, remoções da Fila e restaurações invalidam resultados que dependiam do estado anterior.
-- Correção da leitura de PDFs, da consolidação de referências e métricas do Publish or Perish e da atribuição de autoria nas consultas externas.
-- Recuperação de senha na tela principal, início da sessão com cliente local do Supabase, revisão da navegação por toque e atualização dos recursos da aplicação instalada.
-- Compatibilidade com os caminhos anteriores /rc/ e /beta/. O acesso à conta, as consultas externas e o primeiro carregamento de recursos de leitura podem exigir internet.
+## Cuidados na atualização
 
-A aplicação conserva dados localmente. Uma nova versão não corrige retroativamente documentos já baixados ou informações enviadas a terceiros. Não inclua dados pessoais em relatos públicos de problemas.
+O XML original e os documentos exportados anteriormente permanecem fora da intervenção do aplicativo. Não limpe os dados do navegador antes de fazer o backup. Operações sem vínculo seguro com um registro podem ser suspensas para conferência. Ao trabalhar com material da versão 1.8, reimporte o XML e refaça as aprovações suspensas.
 
-## Identidade dos registros
-
-As chaves internas de correspondência entre versões não são gravadas no currículo. O XML exportado pode ser conferido no comparativo semântico. O código do cliente Supabase é distribuído com sua licença em vendor/supabase-LICENSE.txt.
+A versão web pode depender da internet para carregar leitores de PDF e OCR. O pacote Android inclui leitores locais. Login, serviços bibliográficos, atendimento e transferências entre dispositivos dependem de rede. A presença do aplicativo no Google Play depende da distribuição e da análise da loja.

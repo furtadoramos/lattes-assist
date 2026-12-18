@@ -1,4 +1,7 @@
 (() => {
+  if(location.hostname==='appassets.androidplatform.net'){
+    document.getElementById('installBanner')?.remove();return;
+  }
   const banner = document.getElementById('installBanner');
   const button = document.getElementById('installAppBtn');
   const dismiss = document.getElementById('dismissInstall');

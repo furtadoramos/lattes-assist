@@ -30,4 +30,4 @@ async function startWorkspaceDemo(){
   if(qp.get('demo')==='1')parseLattes(demoXml,'demonstracao.xml');
   if(qp.get('docdemo')==='1')addDemoDocument();
 }
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(location.hostname!=='appassets.androidplatform.net' && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});

@@ -38,8 +38,8 @@ async function loadSupabaseClient(){
   if(cloudClient)return cloudClient;
   if(!authLoading)authLoading=(async()=>{
     if(!window.supabase?.createClient){
-      try{await loadAuthSdk('./vendor/supabase.js?v=1.9.0')}
-      catch{await loadAuthSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js')}
+      try{await loadAuthSdk('./vendor/supabase.js?v=2.0.0')}
+      catch(error){if(location.hostname==='appassets.androidplatform.net')throw error;await loadAuthSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js')}
     }
     const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     // Listen immediately. A recovery callback can arrive before app-41.js.
@@ -67,7 +67,7 @@ async function loadSupabaseClient(){
 function cloudSnapshotPayload(){
   const payload={};
   for(const k of CLOUD_STATE_KEYS)payload[k]=state[k];
-  return {schema:'lattes-assist.cloud-snapshot.v1',createdAt:new Date().toISOString(),appVersion:'1.9.0',state:payload};
+  return {schema:'lattes-assist.cloud-snapshot.v1',createdAt:new Date().toISOString(),appVersion:'2.0.0',state:payload};
 }
 function restoreCloudState(payload){
   if(!payload?.state)throw new Error('Snapshot remoto inválido.');
@@ -93,7 +93,7 @@ function ensureAuthGate(){
   document.head.appendChild(style);
   const gate=document.createElement('div');
   gate.id='authGate';
-  gate.innerHTML=`<div class="auth-card"><div class="auth-brand"><img src="icons/icon-192.png" alt=""><div><div class="beta">v1.9.0</div><h1>Lattes Assist</h1><div style="font-size:13px;color:#68716d">Entre para acessar seu espaço curricular.</div></div></div><label for="authGateEmail">E-mail</label><input id="authGateEmail" type="email" autocomplete="email" placeholder="nome@exemplo.com"><label for="authGatePassword">Senha</label><input id="authGatePassword" type="password" autocomplete="current-password" minlength="8" placeholder="mínimo de 8 caracteres"><div class="auth-actions"><button class="primary" id="authGateLogin">Entrar</button><button id="authGateSignup">Criar conta</button><button type="button" id="authGateRetry" hidden>Tentar novamente</button><button type="button" id="authGateSignOut" hidden>Sair da conta</button><button class="danger" id="authGateResetLocal" hidden>Limpar espaço local e continuar</button></div><div id="authGateStatus" role="status" aria-live="polite">Verificando sessão…</div><div class="auth-note">Esta conta pertence ao Lattes Assist e é independente da senha da Plataforma Lattes/CNPq. O XML só poderá ser importado depois da autenticação.</div></div>`;
+  gate.innerHTML=`<div class="auth-card"><div class="auth-brand"><img src="icons/icon-192.png" alt=""><div><div class="beta">v2.0.0</div><h1>Lattes Assist</h1><div style="font-size:13px;color:#68716d">Entre para acessar seu espaço curricular.</div></div></div><label for="authGateEmail">E-mail</label><input id="authGateEmail" type="email" autocomplete="email" placeholder="nome@exemplo.com"><label for="authGatePassword">Senha</label><input id="authGatePassword" type="password" autocomplete="current-password" minlength="8" placeholder="mínimo de 8 caracteres"><div class="auth-actions"><button class="primary" id="authGateLogin">Entrar</button><button id="authGateSignup">Criar conta</button><button type="button" id="authGateRetry" hidden>Tentar novamente</button><button type="button" id="authGateSignOut" hidden>Sair da conta</button><button class="danger" id="authGateResetLocal" hidden>Limpar espaço local e continuar</button></div><div id="authGateStatus" role="status" aria-live="polite">Verificando sessão…</div><div class="auth-note">Esta conta pertence ao Lattes Assist e é independente da senha da Plataforma Lattes/CNPq. O XML só poderá ser importado depois da autenticação.</div></div>`;
   document.body.appendChild(gate);
   const boot=document.getElementById('authBoot');if(boot)boot.style.display='none';
   gate.querySelector('#authGateRetry').addEventListener('click',initCloudAuth);
@@ -172,7 +172,7 @@ function ensureCloudUi(){
   const card=document.createElement('div');
   card.id='cloudAccountCard';
   card.className='section card';
-  card.innerHTML=`<div class="section-head"><h3>Conta e sincronização <span class="badge warn">v1.9.0</span></h3><span class="small">Supabase Auth + RLS</span></div><div class="notice">O acesso ao aplicativo exige autenticação. A sincronização remota inclui análise curricular, auditorias, decisões, fila e configurações; certificados e arquivos originais continuam locais nesta etapa.</div><div id="cloudSignedIn"><div class="source"><div><strong>Conta autenticada</strong><span class="small" id="cloudUser"></span></div><span class="badge ok">conectado</span></div><div class="row" style="margin-top:12px"><button class="btn primary" id="cloudSave">Salvar análise na nuvem</button><button class="btn" id="cloudLoad">Recuperar análise da nuvem</button><button class="btn" id="cloudLogout">Sair</button></div></div><div class="small" id="cloudStatus" style="margin-top:10px"></div>`;
+  card.innerHTML=`<div class="section-head"><h3>Conta e sincronização <span class="badge warn">v2.0.0</span></h3><span class="small">Supabase Auth + RLS</span></div><div class="notice">O acesso ao aplicativo exige autenticação. A sincronização remota inclui análise curricular, auditorias, decisões, fila e configurações; certificados e arquivos originais continuam locais nesta etapa.</div><div id="cloudSignedIn"><div class="source"><div><strong>Conta autenticada</strong><span class="small" id="cloudUser"></span></div><span class="badge ok">conectado</span></div><div class="row" style="margin-top:12px"><button class="btn primary" id="cloudSave">Salvar análise na nuvem</button><button class="btn" id="cloudLoad">Recuperar análise da nuvem</button><button class="btn" id="cloudLogout">Sair</button></div></div><div class="small" id="cloudStatus" style="margin-top:10px"></div>`;
   host.appendChild(card);
   $('#cloudLogout')?.addEventListener('click',cloudSignOut);
   $('#cloudSave')?.addEventListener('click',saveCloudSnapshot);
@@ -256,9 +256,9 @@ async function saveCloudSnapshot(){
     if(readError)throw readError;
     let error;
     if(existing?.id){
-      ({error}=await c.from('user_snapshots').update({payload,app_version:'1.9.0',updated_at:new Date().toISOString()}).eq('id',existing.id));
+      ({error}=await c.from('user_snapshots').update({payload,app_version:'2.0.0',updated_at:new Date().toISOString()}).eq('id',existing.id));
     }else{
-      ({error}=await c.from('user_snapshots').insert({user_id:cloudSession.user.id,label:'Estado principal',payload,app_version:'1.9.0'}));
+      ({error}=await c.from('user_snapshots').insert({user_id:cloudSession.user.id,label:'Estado principal',payload,app_version:'2.0.0'}));
     }
     if(error)throw error;
     cloudStatus('Análise sincronizada com sucesso. Arquivos originais permaneceram locais.','ok');

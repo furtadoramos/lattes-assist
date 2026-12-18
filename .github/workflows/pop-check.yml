@@ -1,8 +1,8 @@
-name: v1.9.0 Release Checks
+name: v2.0.0 Release Checks
 
 on:
   push:
-    branches: ["feature/publish-or-perish", "main", "release/v1.9.0"]
+    branches: ["feature/publish-or-perish", "main", "release/v2.0.0"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:
@@ -36,18 +36,18 @@ jobs:
           const b=fs.readFileSync('bootstrap.js','utf8');
           const mods=[...b.matchAll(/app-(\d{2})\.js/g)].map(m=>m[1]);
           const uniq=[...new Set(mods)];
-          const expected=Array.from({length:42},(_,i)=>String(i+1).padStart(2,'0'));
-          if(uniq.length!==42) throw new Error(`bootstrap contém ${uniq.length} módulos únicos; esperado 42`);
+          const expected=Array.from({length:45},(_,i)=>String(i+1).padStart(2,'0'));
+          if(uniq.length!==45) throw new Error(`bootstrap contém ${uniq.length} módulos únicos; esperado 45`);
           for(const n of expected) if(!uniq.includes(n)) throw new Error(`app-${n}.js ausente do bootstrap`);
           if(b.indexOf('app-40.js')<b.indexOf('app-39.js')) throw new Error('app-40.js precisa carregar após app-39.js');
           const sw=fs.readFileSync('sw.js','utf8');
-          if(!sw.includes("numbered('app-', 42, '.js')")) throw new Error('Cache incompleto');
-          if(!sw.includes("VERSION = '1.9.0'")||!sw.includes('BASE.pathname')) throw new Error('Cache sem versão ou escopo');
+          if(!sw.includes("numbered('app-', 45, '.js')")) throw new Error('Cache incompleto');
+          if(!sw.includes("VERSION = '2.0.0'")||!sw.includes('BASE.pathname')) throw new Error('Cache sem versão ou escopo');
           if(!sw.includes("vendor/supabase.js")||!fs.existsSync('vendor/supabase.js')) throw new Error('SDK local ausente');
           if(uniq.indexOf('42')<uniq.indexOf('41')||uniq.indexOf('41')<uniq.indexOf('40')) throw new Error('Fluxo de recuperação fora de ordem');
           const idx=fs.readFileSync('index.html','utf8');
-          if(!idx.includes('bootstrap.js?v=1.9.0')) throw new Error('index não força bootstrap v1.9.0');
-          if(!idx.includes('<title>Lattes Assist v1.9.0</title>')) throw new Error('título estável v1.9.0 ausente');
+          if(!idx.includes('bootstrap.js?v=2.0.0')) throw new Error('index não força bootstrap v2.0.0');
+          if(!idx.includes('<title>Lattes Assist v2.0.0</title>')) throw new Error('título estável v2.0.0 ausente');
           console.log('module completeness ok');
           NODE
 
@@ -100,7 +100,7 @@ jobs:
           grep -q "Gerenciar excluídos" app-39.js
           grep -q "3.1 Gerenciar excluídos" app-39.js
           grep -q "Remover da Fila" app-39.js
-          grep -q "Lattes Assist v1.9.0" app-40.js
+          grep -q "Lattes Assist v2.0.0" app-40.js
 
       - name: Existing critical feature markers
         shell: bash
@@ -112,16 +112,27 @@ jobs:
           grep -q "repairQueueEncoding" app-25.js
           grep -q "removeQueueItem" app-25.js
 
-      - name: Stable v1.9.0 identity guard
+      - name: Stable v2.0.0 identity guard
         shell: bash
         run: |
-          grep -q "STABLE_VERSION_V18='1.9.0'" app-40.js
-          grep -q "curadoria curricular inteligente · v1.9.0" app-40.js
-          grep -q "Lattes Assist v1.9.0" app-40.js
-          if grep -q "textContent='v1.9.0 beta'" app-40.js || grep -q "document.title='Lattes Assist v1.9.0 beta'" app-40.js; then
+          grep -q "STABLE_VERSION_V18='2.0.0'" app-40.js
+          grep -q "curadoria curricular inteligente · v2.0.0" app-40.js
+          grep -q "Lattes Assist v2.0.0" app-40.js
+          if grep -q "textContent='v2.0.0 beta'" app-40.js || grep -q "document.title='Lattes Assist v2.0.0 beta'" app-40.js; then
             echo 'app-40 não deve identificar a release final como beta'; exit 1;
           fi
 
+      - name: Android and web integration
+        shell: bash
+        run: |
+          test -s mobile.css
+          test -s privacidade.html
+          test -s excluir-conta.html
+          node --check atendimento.js
+          grep -q 'la_sync_publish' app-43.js
+          grep -q 'capture="environment"\|capture.*environment' app-44.js
+          grep -q 'appassets.androidplatform.net' app-15.js
+          grep -q 'mobile.css?v=2.0.0' index.html
       - name: Conflict markers
         shell: bash
         run: |

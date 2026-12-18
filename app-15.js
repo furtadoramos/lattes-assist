@@ -2,10 +2,32 @@ const demoXml=`<?xml version="1.0" encoding="UTF-8"?><CURRICULO-VITAE NUMERO-IDE
 
 $$('.nav button').forEach(b=>b.addEventListener('click',()=>{$$('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');$$('.panel').forEach(x=>x.classList.remove('active'));$('#'+b.dataset.panel).classList.add('active')}));
 $('#recordFilter').addEventListener('change',e=>{state.runtime.recordFilter=e.target.value;renderIntegralRecords()});$('#retroFilter').addEventListener('change',e=>{state.runtime.retroFilter=e.target.value;renderRetrospective()});$('#timelineCategory').addEventListener('change',e=>{state.runtime.timelineCategory=e.target.value;renderTimeline()});$('#decisionFilter').addEventListener('change',e=>{state.runtime.decisionFilter=e.target.value;renderDecisions()});
-$('#xmlInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{parseLattes(await f.text(),f.name)}catch(err){alert(err.message)}});
-$('#demoBtn').onclick=()=>parseLattes(demoXml,'demonstracao.xml');$('#crossrefAll').onclick=async()=>{const b=$('#crossrefAll');b.disabled=true;b.textContent='Consultando…';await findAll();b.textContent='Procurar DOI no Crossref';b.disabled=!state.articles.some(a=>!a.doi)};
+let xmlReadGeneration=0;
+function canReadWorkspace(){
+  return !!cloudSession?.user?.id && !authRecoveryHold && !localSignOutPending && !workspaceOwnerConflict() && !!document.getElementById('authGate')?.hidden;
+}
+$('#demoBtn').onclick=()=>{
+  if(!canReadWorkspace())return;
+  if(state.cv&&state.cv.revision!=='demo-1.9.0'&&!confirm('O exemplo substituirá o currículo aberto neste navegador. Deseja continuar?'))return;
+  xmlReadGeneration++;
+  parseLattes(demoXml,'demonstracao.xml');
+};
+$('#crossrefAll').onclick=async()=>{const b=$('#crossrefAll');b.disabled=true;b.textContent='Consultando…';await findAll();b.textContent='Procurar DOI no Crossref';b.disabled=!state.articles.some(a=>!a.doi)};
 $('#saveSettings').onclick=()=>{state.settings.email=$('#crossrefMail').value.trim();state.settings.orcid=$('#orcidId').value.trim();save();buildIdentityProfile();renderIdentity();$('#settingsMsg').textContent='Salvo localmente.';setTimeout(()=>$('#settingsMsg').textContent='',2200)};
 $('#exportAudit').onclick=exportAudit;$('#exportQueue').onclick=exportQueue;$('#exportEvidence').onclick=exportEvidence;$('#exportRetro').onclick=exportRetrospective;$('#exportTimeline').onclick=exportTimeline;$('#exportExternal').onclick=exportExternal;$('#exportIdentity').onclick=exportIdentity;$('#exportDecisions').onclick=exportDecisions;$('#buildAssisted').onclick=()=>{generateAssisted();renderSchema()};$('#exportAssisted').onclick=exportAssisted;$('#exportAuditXml').onclick=exportAuditXml;$('#exportPatchXml').onclick=exportPatchXml;$('#exportMapping').onclick=exportMapping;$('#buildRebuiltXml').onclick=buildRebuiltXml;$('#exportRebuiltXml').onclick=exportRebuiltXml;$('#refreshDiff').onclick=renderDiff;$('#exportDiff').onclick=exportDiff;$('#xsdInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{parseXsd(await f.text(),f.name)}catch(err){alert(err.message)}});$('#scanExternal').onclick=scanExternal;$('#clearQueue').onclick=clearQueueAll;
 $('#docInput').addEventListener('change',e=>{processFiles(e.target.files);e.target.value='' });$('#docDemoBtn').onclick=addDemoDocument;$('#saveDocEdit').onclick=saveDocEdit;const dz=$('#dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>processFiles(e.dataTransfer.files));
-loadSaved();restoreParsed();const qp=new URLSearchParams(location.search);if(qp.get('demo')==='1') parseLattes(demoXml,'demonstracao.xml');else renderAll();loadDocuments().then(()=>{if(qp.get('docdemo')==='1'&&!state.documents.some(d=>d.name==='2024_certificado_banca_demonstracao.txt'))addDemoDocument()});
+loadSaved();restoreParsed();renderAll();
+const initialDocumentsReady=loadDocuments();
+let autoDemoChecked=false;
+async function startWorkspaceDemo(){
+  if(autoDemoChecked)return;
+  await initialDocumentsReady;
+  if(autoDemoChecked||!canReadWorkspace())return;
+  autoDemoChecked=true;
+  if(state.cv?.revision==='demo-1.9.0'&&state.cv.lattesId==='0000000000000000'&&!state.runtime.rawXml){state.runtime.rawXml=demoXml;renderAll();}
+  if(state.cv||state.queue.length||state.documents.length||xmlReadGeneration)return;
+  const qp=new URLSearchParams(location.search);
+  if(qp.get('demo')==='1')parseLattes(demoXml,'demonstracao.xml');
+  if(qp.get('docdemo')==='1')addDemoDocument();
+}
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});

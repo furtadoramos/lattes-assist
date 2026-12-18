@@ -22,9 +22,9 @@ function workflowFields(q){
   }
   return fields.slice(0,20);
 }
-function buildAssistedPackage(){
+function buildAssistedPackage(persist=true){
   const items=state.queue.map((q,i)=>{
-    const needsReview=q.operation.includes('REVISAR_') || !q.title;
+    const needsReview=q.operation.includes('REVISAR_') || q.operation.includes('RECLASSIFICAR_') || q.binding?.legacy || !q.title;
     return {
       order:i+1,queueId:q.id,operation:q.operation,title:q.title||'',section:sectionForOperation(q.operation,q.title),
       status:needsReview?'review':'ready',fields:workflowFields(q),targetId:q.targetId||null,
@@ -36,14 +36,15 @@ function buildAssistedPackage(){
       ]
     };
   });
-  state.assistedPackage={
+  const pkg={
     schema:'lattes-assist.assisted.v1.6',
     generatedAt:new Date().toISOString(),
     cv:state.cv,
     adapter:'ASSISTED_PREFILL',
     items
   };
-  return state.assistedPackage;
+  if(persist)state.assistedPackage=pkg;
+  return pkg;
 }
 function renderWorkflow(){
   const p=state.assistedPackage;
@@ -56,7 +57,7 @@ function renderWorkflow(){
 }
 function generateAssisted(){buildAssistedPackage();renderWorkflow()}
 function exportAssisted(){
-  const p=state.assistedPackage||buildAssistedPackage();
+  const p=buildAssistedPackage(false);
   download('lattes-assist-pacote-atualizacao-assistida.json',JSON.stringify(p,null,2));
   const rows=['# Lattes Assist — Pacote de Atualização Assistida','',`Gerado em: ${new Date(p.generatedAt).toLocaleString('pt-BR')}`,''];
   p.items.forEach(x=>{rows.push(`## ${x.order}. ${x.title||x.operation}`,`Seção: ${x.section}`,`Operação: ${x.operation}`,`Status: ${x.status==='ready'?'pronto':'revisar'}`,'');x.instructions.forEach(s=>rows.push(`- ${s}`));if(x.fields.length){rows.push('','Campos:');x.fields.forEach(f=>rows.push(`- ${f.label}: ${Array.isArray(f.value)?f.value.join('; '):f.value}`))}rows.push('')});
@@ -68,7 +69,7 @@ function xmlEsc(v){
   return clean(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 }
 function buildAuditXml(){
-  buildDecisions();buildAssistedPackage();
+  buildDecisions();const snapshot=buildAssistedPackage(false);
   const items=state.decisions.map(d=>`  <DECISAO id="${xmlEsc(d.id)}" recomendacao="${xmlEsc(d.recommendation)}" confianca="${Math.round((d.confidence||0)*100)}">
     <TITULO>${xmlEsc(d.title||'')}</TITULO>
     <CATEGORIA>${xmlEsc(d.category||'')}</CATEGORIA>
@@ -76,7 +77,7 @@ function buildAuditXml(){
     <JUSTIFICATIVAS>${(d.rationale||[]).map(x=>`<JUSTIFICATIVA>${xmlEsc(x)}</JUSTIFICATIVA>`).join('')}</JUSTIFICATIVAS>
     <EVIDENCIAS>${(d.evidence||[]).map(x=>`<DOCUMENTO>${xmlEsc(x)}</DOCUMENTO>`).join('')}${(d.external||[]).map(x=>`<FONTE-EXTERNA>${xmlEsc(x)}</FONTE-EXTERNA>`).join('')}</EVIDENCIAS>
   </DECISAO>`).join('\n');
-  const ops=(state.assistedPackage?.items||[]).map(x=>`  <OPERACAO ordem="${x.order}" tipo="${xmlEsc(x.operation)}" status="${xmlEsc(x.status)}">
+  const ops=(snapshot.items||[]).map(x=>`  <OPERACAO ordem="${x.order}" tipo="${xmlEsc(x.operation)}" status="${xmlEsc(x.status)}">
     <SECAO>${xmlEsc(x.section)}</SECAO>
     <TITULO>${xmlEsc(x.title)}</TITULO>
     <CAMPOS>${(x.fields||[]).map(f=>`<CAMPO nome="${xmlEsc(f.label)}">${xmlEsc(Array.isArray(f.value)?f.value.join('; '):f.value)}</CAMPO>`).join('')}</CAMPOS>
@@ -93,7 +94,7 @@ ${ops}
 </LATTES-ASSIST-AUDITORIA>`;
 }
 function buildPatchXml(){
-  const p=state.assistedPackage||buildAssistedPackage();
+  const p=buildAssistedPackage(false);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <LATTES-ASSIST-PATCH schema="1.1" gerado-em="${new Date().toISOString()}" formato-destino="Plataforma Lattes">
   <AVISO>Este arquivo descreve alterações confirmadas pelo usuário. Não é apresentado como XML oficialmente importável pelo CNPq.</AVISO>

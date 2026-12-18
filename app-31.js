@@ -36,7 +36,7 @@ function rc4EnsureProfileCard(){
   `;document.head.appendChild(style);
   const card=document.createElement('div');card.id='userProfileCard';card.innerHTML=`
     <div class="rc4-profile-head"><div class="rc4-avatar" id="rc4ProfileInitials">LA</div><div class="rc4-profile-copy"><div class="rc4-profile-name" id="rc4ProfileName">Usuário</div><div class="rc4-profile-email" id="rc4ProfileEmail"></div></div></div>
-    <div class="rc4-profile-meta"><span class="rc4-pill ok" id="rc4ProfileSession">Conectado</span><span class="rc4-pill">v1.7 RC4</span></div>
+    <div class="rc4-profile-meta"><span class="rc4-pill ok" id="rc4ProfileSession">Conectado</span><span class="rc4-pill">v1.9.0</span></div>
     <div class="rc4-vault" id="rc4ProfileVault">Cofre remoto: verificando…</div>
     <div class="rc4-profile-actions"><button id="rc4OpenAccount">Conta / cofre</button><button class="rc4-signout" id="rc4SignOut">Sair</button></div>`;
   brand.insertAdjacentElement('afterend',card);
@@ -51,9 +51,9 @@ function rc4RenderProfile(){
   if($('#rc4ProfileSession')){$('#rc4ProfileSession').textContent=signed?'Conectado':'Sessão encerrada';$('#rc4ProfileSession').className='rc4-pill '+(signed?'ok':'warn')}
   if($('#rc4SignOut'))$('#rc4SignOut').disabled=!signed;
   if($('#rc4OpenAccount'))$('#rc4OpenAccount').disabled=!signed;
-  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v1.7 RC4';
-  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v1.7 RC4';
-  const footer=document.querySelector('.footer');if(footer)footer.textContent=footer.textContent.replace(/Lattes Assist v1\.7 RC3|Lattes Assist v1\.6/g,'Lattes Assist v1.7 RC4');
+  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v1.9.0';
+  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v1.9.0';
+  const footer=document.querySelector('.footer');if(footer)footer.textContent=footer.textContent.replace(/Lattes Assist v1\.7 RC3|Lattes Assist v1\.6/g,'Lattes Assist v1.9.0');
   if(signed)rc4RefreshVaultStatus();else if($('#rc4ProfileVault'))$('#rc4ProfileVault').textContent='Cofre remoto: faça login para verificar.';
 }
 async function rc4RefreshVaultStatus(){

@@ -1,6 +1,6 @@
 function exportDiff(){
   if(!state.diffReport)return;
-  const rows=['# Diff XML — Lattes Assist v1.6','',`Gerado em: ${new Date().toLocaleString('pt-BR')}`,''];
+  const rows=['# Diff XML — Lattes Assist v1.9.0','',`Gerado em: ${new Date().toLocaleString('pt-BR')}`,''];
   const max=Math.max(state.diffReport.left.length,state.diffReport.right.length);
   for(let i=0;i<max;i++){
     const l=state.diffReport.left[i],r=state.diffReport.right[i];
@@ -14,6 +14,8 @@ function exportDiff(){
 
 function stableSignature(el){
   const tag=el.tagName||'';
+  // O DOI é um campo editável. Equiparar o nó pelo título e ano evita simular sua exclusão.
+  if(tag==='DADOS-BASICOS-DO-ARTIGO')return JSON.stringify([tag,'=',attr(el,'TITULO-DO-ARTIGO'),attr(el,'ANO-DO-ARTIGO')]);
   const preferred=[
     'DOI','ISBN','ISSN',
     'TITULO-DO-ARTIGO','TITULO','TITULO-DO-TRABALHO','TITULO-DA-DISSERTACAO-TESE',
@@ -44,13 +46,17 @@ function flattenXmlTree(xmlText){
   const doc=new DOMParser().parseFromString(xmlText,'application/xml');
   if(doc.querySelector('parsererror'))return {nodes:new Map(),attrs:new Map(),stableCount:0,fallbackCount:0,error:true};
   const nodes=new Map(),attrs=new Map();let stableCount=0,fallbackCount=0;
+  const occurrences=new Map();
   function walk(el,path){
     const siblings=el.parentElement?[...el.parentElement.children].filter(x=>x.tagName===el.tagName):[el];
     const idx=Math.max(0,siblings.indexOf(el));
     const sig=stableSignature(el),substantive=sig.includes('=');
     substantive?stableCount++:fallbackCount++;
     const seg=elementIdentity(el,idx);
-    const p=path?`${path}/${seg}`:`/${seg}`;
+    const prefix=path?`${path}/${seg}`:`/${seg}`;
+    const n=occurrences.get(prefix)||0;
+    occurrences.set(prefix,n+1);
+    const p=n?prefix+'[n='+n+']':prefix;
     nodes.set(p,{tag:el.tagName,text:clean([...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join(' ')),stable:substantive,signature:sig});
     [...el.attributes||[]].forEach(a=>attrs.set(`${p}/@${a.name}`,a.value));
     [...el.children].forEach(ch=>walk(ch,p));
@@ -107,6 +113,7 @@ function renderSemanticDiff(){
 }
 
 function renderAll(){
+  renderSuspendedQueue();
   const cv=state.cv; $('#researcherName').textContent=cv?.name||'Nenhum currículo importado';
   $('#cvMeta').textContent=cv?`XML: ${cv.sourceName}${cv.updated?' · atualização Lattes: '+cv.updated:''}${cv.lattesId?' · ID: '+cv.lattesId:''}`:'Importe o XML exportado do Lattes para iniciar a auditoria.';
   const missing=state.audit.filter(x=>x.type==='missing-doi').length,dup=state.audit.filter(x=>x.type.includes('duplicate')).length;

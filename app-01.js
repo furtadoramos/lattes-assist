@@ -5,11 +5,18 @@ const state={cv:null,articles:[],records:[],relations:[],coverage:null,retrospec
 function clean(v){return (v||'').toString().trim()}
 function attr(el,...names){for(const n of names){if(el?.hasAttribute(n)) return clean(el.getAttribute(n));}return ''}
 function normalizeTitle(s){return clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
-function tokens(s){return new Set(normalizeTitle(s).split(' ').filter(x=>x.length>2))}
+function tokens(s){return new Set(normalizeTitle(s).split(' ').filter(x=>x.length>2||/^\d+$/.test(x)))}
 function jaccard(a,b){const A=tokens(a),B=tokens(b);if(!A.size||!B.size)return 0;let i=0;A.forEach(x=>{if(B.has(x))i++});return i/(A.size+B.size-i)}
 function esc(s){return clean(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
-function save(){localStorage.setItem('lattesAssist.settings',JSON.stringify(state.settings));localStorage.setItem('lattesAssist.queue',JSON.stringify(state.queue))}
-function loadSaved(){try{state.settings=JSON.parse(localStorage.getItem('lattesAssist.settings'))||state.settings;state.queue=JSON.parse(localStorage.getItem('lattesAssist.queue'))||[];}catch{} $('#crossrefMail').value=state.settings.email||'';$('#orcidId').value=state.settings.orcid||'';if($('#externalOrcid'))$('#externalOrcid').value=state.settings.orcid||''}
+function bindOperation(q,cv,articles){
+  const target=q.operation==='ATUALIZAR_ARTIGO'?articles.find(a=>a.id===q.targetId):null;
+  return {owner:curriculumOwner(cv),revision:cv?.revision||'',article:target?articleIdentity(target):null};
+}
+function save(){
+  for(const q of state.queue)if(!q.binding)q.binding=bindOperation(q,state.cv,state.articles);
+  localStorage.setItem('lattesAssist.settings',JSON.stringify(state.settings));localStorage.setItem('lattesAssist.queue',JSON.stringify(state.queue))}
+function loadSaved(){try{state.settings=JSON.parse(localStorage.getItem('lattesAssist.settings'))||state.settings;state.queue=JSON.parse(localStorage.getItem('lattesAssist.queue'))||[];
+  markLegacyOperations();}catch{} $('#crossrefMail').value=state.settings.email||'';$('#orcidId').value=state.settings.orcid||'';if($('#externalOrcid'))$('#externalOrcid').value=state.settings.orcid||''}
 
 const RECORD_CATEGORY_LABELS={
   PRODUCAO_BIBLIOGRAFICA:'Produção bibliográfica',PRODUCAO_TECNICA:'Produção técnica',BANCA:'Banca acadêmica',ORIENTACAO:'Orientação',EVENTO:'Evento / participação',PROJETO:'Projeto',FORMACAO:'Formação',PREMIO:'Prêmio / distinção',GESTAO:'Gestão / atividade institucional',OUTRO:'Outro registro'
@@ -36,12 +43,13 @@ function recordFromNode(node,category,idx){const tag=node.tagName;const searchTe
  const doi=pickDeep(node,['DOI'],[/DOI/]),issn=pickDeep(node,['ISSN'],[/ISSN/]),isbn=pickDeep(node,['ISBN'],[/ISBN/]);
  const role=pickDeep(node,['NATUREZA','TIPO-DE-PARTICIPACAO','TIPO-DE-ORIENTACAO','TIPO','CARGO-OU-FUNCAO'],[/TIPO-DE-/,/NATUREZA/,/CARGO/]);
  return {id:`rec-${idx}`,category,categoryLabel:RECORD_CATEGORY_LABELS[category]||category,subtype:tag,subtypeLabel:subtypeLabel(tag),title:title||role||person||institution||subtypeLabel(tag),year,institution,person,role,status:inferStatus(tag,node),doi,issn,isbn,searchText,source:'Lattes XML',xmlTag:tag};}
-function pushUniqueRecord(out,seen,rec){const key=[rec.category,rec.subtype,normalizeTitle(rec.title),rec.year,normalizeTitle(rec.person),normalizeTitle(rec.institution)].join('|');if(!seen.has(key)){seen.add(key);out.push(rec)}}
-function parseIntegralRecords(xml){const out=[],seen=new Set();let idx=0;for(const [category,tags] of RECORD_SPECS){for(const tag of tags){xml.querySelectorAll(tag).forEach(node=>pushUniqueRecord(out,seen,recordFromNode(node,category,idx++)))}}
+function parseIntegralRecords(xml){const out=[],seen=new Set();let idx=0;
+ const add=(node,category)=>{if(!seen.has(node)){seen.add(node);out.push(recordFromNode(node,category,idx++))}};
+for(const [category,tags] of RECORD_SPECS){for(const tag of tags){xml.querySelectorAll(tag).forEach(node=>add(node,category))}}
  // Formação varia entre versões do XML; interpretar filhos diretos dessas duas seções é mais tolerante que enumerar todos os graus/cursos.
- ['FORMACAO-ACADEMICA-TITULACAO','FORMACAO-COMPLEMENTAR'].forEach(container=>xml.querySelectorAll(container).forEach(c=>[...c.children].forEach(node=>pushUniqueRecord(out,seen,recordFromNode(node,'FORMACAO',idx++)))));
+ ['FORMACAO-ACADEMICA-TITULACAO','FORMACAO-COMPLEMENTAR'].forEach(container=>xml.querySelectorAll(container).forEach(c=>[...c.children].forEach(node=>add(node,'FORMACAO'))));
  // Eventos podem ter nomes de elementos adicionais em diferentes versões; aceitar filhos da seção oficial sem absorver bancas.
- xml.querySelectorAll('PARTICIPACAO-EM-EVENTOS-CONGRESSOS').forEach(c=>[...c.children].forEach(node=>pushUniqueRecord(out,seen,recordFromNode(node,'EVENTO',idx++))));
+ xml.querySelectorAll('PARTICIPACAO-EM-EVENTOS-CONGRESSOS').forEach(c=>[...c.children].forEach(node=>add(node,'EVENTO')));
  return out;
 }
 

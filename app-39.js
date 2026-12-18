@@ -1,4 +1,4 @@
-const EXTERNAL_EXCLUSIONS_MENU_VERSION='1.8-beta-pop4';
+const EXTERNAL_EXCLUSIONS_MENU_VERSION='1.9.0-pop4';
 
 function activatePanelSafe(id){
   if(typeof rc3ActivatePanel==='function')return rc3ActivatePanel(id);
@@ -83,9 +83,9 @@ if(__rc3OrganizeNavigationBeforePop4){
 }
 
 function pop4Branding(){
-  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v1.8 beta · Publish or Perish';
-  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v1.8 beta';
-  const meta=document.querySelector('#rc5AccountStrip .rc5-meta div:last-child');if(meta)meta.textContent='v1.8 beta';document.title='Lattes Assist v1.8 beta';
+  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v1.9.0 · Publish or Perish';
+  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v1.9.0';
+  const meta=document.querySelector('#rc5AccountStrip .rc5-meta div:last-child');if(meta)meta.textContent='v1.9.0';document.title='Lattes Assist v1.9.0';
 }
 
 if(typeof document!=='undefined'&&typeof state!=='undefined'){

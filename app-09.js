@@ -1,16 +1,25 @@
 function applyKnownOperation(doc,q){
   const op=q.operation,p=q.patch||{},result={queueId:q.id,operation:op,title:q.title||'',applied:false,changes:[],reason:''};
-  if(op==='ATUALIZAR_ARTIGO' && q.targetId){
-    const idx=Number(String(q.targetId).replace('art-',''));
-    const nodes=[...doc.querySelectorAll('ARTIGO-PUBLICADO')];
-    const node=nodes[idx];
-    if(!node){result.reason='Artigo-alvo não localizado pela posição original.';return result}
-    const basic=node.querySelector('DADOS-BASICOS-DO-ARTIGO')||node;
-    if(p.doi){basic.setAttribute('DOI',p.doi);result.changes.push(`DOI=${p.doi}`)}
-    if(p.year){basic.setAttribute('ANO-DO-ARTIGO',p.year);result.changes.push(`ANO-DO-ARTIGO=${p.year}`)}
-    if(q.title){basic.setAttribute('TITULO-DO-ARTIGO',q.title);result.changes.push('TITULO-DO-ARTIGO atualizado')}
-    result.applied=result.changes.length>0;
-    if(!result.applied)result.reason='Nenhum campo aplicável encontrado.';
+  if(!sameSource(q,state.cv)){
+    result.reason='A origem da operação mudou ou é anterior à versão 1.9. Confira a fila e aprove de novo.';
+    return result;
+  }
+  if(op==='ATUALIZAR_ARTIGO'){
+    const target=q.binding.article;
+    const matches=[...doc.querySelectorAll('ARTIGO-PUBLICADO')].filter(node=>articleIdentity(readArticle(node,0))===target);
+    if(!target||matches.length!==1){
+      result.reason='O artigo não pôde ser identificado de forma única por título, ano, autores e periódico.';
+      return result;
+    }
+    const basic=matches[0].querySelector('DADOS-BASICOS-DO-ARTIGO');
+    const doi=normalizeDoi(p.doi);
+    if(!basic||attr(basic,'DOI')||!/^10\.\d{4,9}\/\S+$/.test(doi)||
+         [...doc.querySelectorAll('DADOS-BASICOS-DO-ARTIGO')].some(el=>normalizeDoi(attr(el,'DOI'))===doi)){
+      result.reason='DOI ausente, inválido, já registrado ou em conflito. Confira manualmente.';
+      return result;
+    }
+    // A aprovação de DOI não autoriza sobrescrever título ou ano.
+    basic.setAttribute('DOI',doi);result.changes.push('DOI='+doi);result.applied=true;
     return result;
   }
 
@@ -88,6 +97,9 @@ function buildRebuiltXml(){
   if(!state.runtime.rawXml)return alert('Importe novamente o XML original do Currículo Lattes nesta sessão.');
   const base=new DOMParser().parseFromString(state.runtime.rawXml,'application/xml');
   if(base.querySelector('parsererror'))return alert('O XML original não pôde ser reinterpretado.');
+  if(base.documentElement.tagName!=='CURRICULO-VITAE' ||
+     curriculumOwner({lattesId:attr(base.documentElement,'NUMERO-IDENTIFICADOR'),name:attr(base.querySelector('DADOS-GERAIS'),'NOME-COMPLETO')})!==curriculumOwner(state.cv))
+     return alert('O titular do XML diverge do currículo ativo. Importe o arquivo correto.');
   const reports=[];
   state.queue.forEach(q=>reports.push(applyKnownOperation(base,q)));
   state.rebuiltXml=serializeXml(base);

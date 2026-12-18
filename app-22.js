@@ -1,6 +1,8 @@
 queryOpenAlexExternal=async function(name,orcid){
+  const owner=externalContextToken();
   const c=await loadSupabaseClient();
   const {data,error}=await c.functions.invoke('openalex-public',{body:{name,orcid}});
+  requireExternalContext(owner);
   if(error)throw new Error('OpenAlex backend: '+error.message);
   if(!data?.configured)throw new Error('OpenAlex ainda sem chave de API configurada no backend');
   if(!data?.author)throw new Error('OpenAlex: autor não identificado com segurança');
@@ -14,7 +16,8 @@ queryOpenAlexExternal=async function(name,orcid){
     type:x.type||'',
     authors:(x.authorships||[]).map(a=>a.author?.display_name).filter(Boolean),
     raw:{...x,_matchedAuthor:{id:author.id,display_name:author.display_name,orcid:author.orcid}},
-    orcidVerified:Boolean(orcid&&String(author.orcid||'').includes(orcid))
+    sourceOrcid:orcid&&externalOrcid(author.orcid)===orcid?orcid:'',
+    sourceOrcidName:author.display_name||name
   }));
   state.externalSources.push('OpenAlex');
 };

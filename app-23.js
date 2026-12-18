@@ -7,9 +7,10 @@ inferExternalProductionType=function(x){
   const t=normalizedExternalType(x),compact=t.replace(/\s+/g,''),title=normalizeTitle(x.title||''),venue=normalizeTitle(x.venue||'');
   const has=(...xs)=>xs.some(v=>{const n=normalizeTitle(v),c=n.replace(/\s+/g,'');return t===n||t.includes(n)||compact===c||compact.includes(c)});
   let key='OUTRO',confidence=.52,reasons=[];
-  if(has('journal article','journalarticle','journal-article','article-journal','article')){key='ARTIGO';confidence=.96;reasons.push('tipo declarado como artigo')}
+  if(has('proceedings article','proceedingsarticle','conference paper','conferencepaper','conference proceeding','conferenceproceeding')){key='EVENTO';confidence=.95;reasons.push('tipo declarado como trabalho/anais de evento')}
+  else if(has('newspaper article','newspaperarticle','magazine article','magazinearticle')){key='TEXTO';confidence=.91;reasons.push('tipo declarado como texto em jornal/revista')}
+  else if(has('journal article','journalarticle','journal-article','article-journal','article')){key='ARTIGO';confidence=.96;reasons.push('tipo declarado como artigo')}
   else if(has('book chapter','bookchapter','book-chapter','book section','booksection','section','chapter')){key='CAPITULO';confidence=.95;reasons.push('tipo declarado como capítulo/seção')}
-  else if(has('proceedings article','proceedingsarticle','conference paper','conferencepaper','conference proceeding','conferenceproceeding')){key='EVENTO';confidence=.95;reasons.push('tipo declarado como trabalho/anais de evento')}
   else if(has('edited book','editedbook','monograph','book')){key='LIVRO';confidence=.93;reasons.push('tipo declarado como livro')}
   else if(has('preprint','posted content','postedcontent','working paper','workingpaper')){key='PREPRINT';confidence=.91;reasons.push('tipo declarado como preprint/working paper')}
   else if(has('software','computer program','computerprogram','workflow')){key='SOFTWARE';confidence=.95;reasons.push('tipo declarado como software/workflow')}
@@ -18,7 +19,6 @@ inferExternalProductionType=function(x){
   else if(has('patent')){key='PATENTE';confidence=.98;reasons.push('tipo declarado como patente')}
   else if(has('dissertation','thesis')){key='FORMACAO';confidence=.9;reasons.push('tipo declarado como tese/dissertação')}
   else if(has('peer review','peerreview','peer-review')){key='PARECER';confidence=.96;reasons.push('tipo declarado como peer review')}
-  else if(has('newspaper article','newspaperarticle','magazine article','magazinearticle')){key='TEXTO';confidence=.91;reasons.push('tipo declarado como texto em jornal/revista')}
   else if(has('editorial','letter','review')&&venue){key='ARTIGO';confidence=.78;reasons.push('tipo editorial/review vinculado a veículo periódico')}
   else if(has('reference entry','referenceentry','encyclopedia entry','encyclopediaentry')){key='ENTRADA';confidence=.84;reasons.push('tipo declarado como entrada de referência/verbete')}
   else if(has('audiovisual','image','sound','interactive resource','interactiveresource','model','physical object','physicalobject')){key='MIDIA';confidence=.82;reasons.push('tipo declarado como produção audiovisual/mídia')}

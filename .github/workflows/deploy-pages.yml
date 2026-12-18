@@ -14,7 +14,7 @@ concurrency:
   group: "pages"
   cancel-in-progress: true
 
-# A raiz e /rc/ publicam a v1.8 estável. /beta/ publica a v1.8.1 beta3 em validação com recuperação de senha por link direto.
+# Raiz, /rc/ e /beta/ precisam da mesma versão para os links de recuperação existentes.
 jobs:
   deploy:
     environment:
@@ -22,18 +22,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout stable v1.8
+      - name: Checkout stable
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Montar RC estável e beta de recuperação de senha
+      - name: Manter as rotas de compatibilidade
         shell: bash
         run: |
           mkdir -p beta rc
           git archive --format=tar HEAD | tar -x -C rc
-          git fetch origin feature/password-recovery --depth=1
-          git archive --format=tar FETCH_HEAD | tar -x -C beta
+          git archive --format=tar HEAD | tar -x -C beta
           rm -rf beta/.github rc/.github
 
       - name: Configure and enable Pages

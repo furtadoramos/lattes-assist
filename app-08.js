@@ -26,7 +26,7 @@ const LATTES_OPERATION_MAP={
   REVISAR_PRODUCAO_EXTERNA:{tag:null,section:null,fields:{},note:'Requer classificação antes do mapeamento XSD.'}
 };
 function buildSchemaMap(){
-  const items=(state.assistedPackage||buildAssistedPackage()).items||[];
+  const items=buildAssistedPackage(false).items;
   state.schemaMap=items.map(x=>{
     const m=LATTES_OPERATION_MAP[x.operation]||{tag:null,section:null,fields:{}};
     const mappedFields=(x.fields||[]).map(f=>({label:f.label,value:f.value,xsdAttribute:m.fields?.[f.label]||null,mapped:Boolean(m.fields?.[f.label])}));
@@ -35,9 +35,10 @@ function buildSchemaMap(){
   return state.schemaMap;
 }
 function parseXsd(text,name='schema.xsd'){
-  state.runtime.rawXsd=text;
   const xml=new DOMParser().parseFromString(text,'application/xml');
   if(xml.querySelector('parsererror'))throw new Error('O XSD não pôde ser interpretado como XML.');
+  if(xml.documentElement.localName!=='schema'||xml.documentElement.namespaceURI!=='http://www.w3.org/2001/XMLSchema')throw new Error('Selecione um esquema XSD válido.');
+  state.runtime.rawXsd=text;
   const elements=[...xml.querySelectorAll('element')].map(e=>e.getAttribute('name')).filter(Boolean);
   const attrs=[...xml.querySelectorAll('attribute')].map(e=>e.getAttribute('name')).filter(Boolean);
   state.xsdInfo={name,loadedAt:new Date().toISOString(),elements:[...new Set(elements)],attributes:[...new Set(attrs)]};

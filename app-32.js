@@ -34,7 +34,7 @@ function rc5EnsureAccountStrip(){
     `;document.head.appendChild(style);
     strip=document.createElement('div');strip.id='rc5AccountStrip';strip.innerHTML=`
       <div class="rc5-head"><div class="rc5-avatar" id="rc5Initials">LA</div><div class="rc5-copy"><div class="rc5-name" id="rc5Name">Usuário</div><div class="rc5-email" id="rc5Email"></div></div></div>
-      <div class="rc5-meta"><div id="rc5Session">Sessão: verificando…</div><div id="rc5Vault">Cofre: verificando…</div><div>v1.7 RC5</div></div>
+      <div class="rc5-meta"><div id="rc5Session">Sessão: verificando…</div><div id="rc5Vault">Cofre: verificando…</div><div>v1.9.0</div></div>
       <div class="rc5-actions"><button id="rc5OpenAccount">Conta / cofre</button><button id="rc5SignOut">Sair da conta</button></div>`;
     brand.insertAdjacentElement('afterend',strip);
     $('#rc5OpenAccount')?.addEventListener('click',()=>{if($('#sources'))rc3ActivatePanel('sources')});
@@ -51,8 +51,8 @@ async function rc5RenderAccountStrip(){
   if($('#rc5Session'))$('#rc5Session').textContent=signed?'Sessão: conectada':'Sessão: encerrada';
   if($('#rc5SignOut'))$('#rc5SignOut').disabled=!signed;
   if($('#rc5OpenAccount'))$('#rc5OpenAccount').disabled=!signed;
-  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v1.7 RC5';
-  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v1.7 RC5';
+  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v1.9.0';
+  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v1.9.0';
   if(!signed){if($('#rc5Vault'))$('#rc5Vault').textContent='Cofre: faça login para verificar.';return;}
   if($('#rc5Vault'))$('#rc5Vault').textContent='Cofre: verificando servidor…';
   try{const c=await loadSupabaseClient();const {data,error}=await c.from('user_cloud_vaults').select('vault_id,updated_at').eq('user_id',cloudSession.user.id).maybeSingle();if(error)throw error;if($('#rc5Vault'))$('#rc5Vault').textContent=data?.vault_id?'Cofre: confirmado no servidor':'Cofre: ainda não confirmado no servidor';}catch{if($('#rc5Vault'))$('#rc5Vault').textContent='Cofre: verificação indisponível';}

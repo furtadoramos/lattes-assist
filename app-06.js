@@ -76,7 +76,7 @@ function buildDecisions(){
   // dedupe equivalent decisions by title/recommendation
   const seen=new Set();
   state.decisions=out.filter(d=>{
-    const k=[d.recommendation,normalizeTitle(d.title),d.lattesRecordId||''].join('|');
+    const k=[d.recommendation,normalizeTitle(d.title),d.lattesRecordId||'',d.externalId||'',d.documentId||''].join('|');
     if(seen.has(k))return false;seen.add(k);return true;
   });
   return state.decisions;
@@ -114,7 +114,13 @@ function inspectDecision(id){
 }
 function approveDecision(id){
   const d=state.decisions.find(x=>x.id===id);if(!d)return;
-  if(state.queue.some(q=>q.evidence?.decisionId===id))return alert('Esta decisão já foi enviada à fila.');
+  if(['NO_ACTION','MANUAL_REVIEW'].includes(d.recommendation))return alert('Esta recomendação requer conferência.');
+  if(d.sourceType==='metadata' && d.lattesRecordId)return approveDoi(d.lattesRecordId);
+  if(d.sourceType==='external' && d.recommendation==='CREATE')return queueExternal(d.externalId);
+  if(d.sourceType==='document' && d.recommendation==='CREATE')return queueDocument(d.documentId);
+  if(state.queue.some(q=>q.evidence?.decisionId===id ||
+      (d.documentId && operationDocumentId(q)===d.documentId) ||
+      (d.externalId && q.evidence?.externalCandidateId===d.externalId)))return alert('Esta decisão já foi enviada à fila.');
   const op={
     CREATE:'CRIAR_REGISTRO_REVISADO',
     UPDATE:'ATUALIZAR_REGISTRO_REVISADO',
@@ -124,9 +130,13 @@ function approveDecision(id){
   if(!op)return alert('Esta recomendação exige revisão manual ou nenhuma ação.');
   state.assistedPackage=null;state.rebuiltXml=null;state.rebuildReport=null;state.diffReport=null;state.semanticDiff=[];state.stableIdentityReport=null;state.queue.push({
     id:crypto.randomUUID?crypto.randomUUID():'q'+Date.now(),operation:op,targetId:d.lattesRecordId||null,title:d.title,
-    patch:d.patch||{},evidence:{source:'Central de Decisão v1.6',decisionId:id,documents:d.evidence||[],external:d.external||[],confidence:d.confidence,rationale:d.rationale,retrievedAt:new Date().toISOString()},
+    patch:d.patch||{},evidence:{source:'Central de Decisão',decisionId:id,documentId:d.documentId,externalCandidateId:d.externalId,documents:d.evidence||[],external:d.external||[],confidence:d.confidence,rationale:d.rationale,retrievedAt:new Date().toISOString()},
     approvedAt:new Date().toISOString(),status:'pending'
   });
+  if(d.documentId){
+    const doc=state.documents.find(x=>x.id===d.documentId);
+    if(doc){doc.queued=true;dbPut(doc).catch(()=>alert('Não foi possível atualizar o indicador do documento.'));}
+  }
   save();renderAll();
 }
 function exportDecisions(){

@@ -1,16 +1,49 @@
+// Critérios bibliográficos compartilhados pelas fontes externas e pelo XML.
+function externalDoi(value){
+  const doi=String(value??'').trim().toLowerCase().replace(/^doi\s*:\s*/,'').replace(/^https?:\/\/(?:dx\.)?doi\.org\//,'');
+  return /^10\.\d{4,9}\/[^\s\u0000-\u001f]+$/i.test(doi)?doi:'';
+}
+function externalTitle(value){
+  // Mantém números, palavras curtas e sistemas de escrita não latinos.
+  return String(value??'').normalize('NFKD').toLowerCase().replace(/\p{M}+/gu,'')
+    .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+function externalName(name){
+  return externalTitle(name).split(' ').filter(t=>t&&!['de','da','do','das','dos','e'].includes(t)).sort().join(' ');
+}
+function incompatibleBibliography(a,b){
+  const da=externalDoi(a?.doi),db=externalDoi(b?.doi);
+  if(da&&db)return da!==db;
+  const va=externalTitle(a?.venue),vb=externalTitle(b?.venue);
+  if(va&&vb&&va!==vb)return true;
+  const aa=(a?.authors||[]).map(externalName).filter(Boolean),bb=(b?.authors||[]).map(externalName).filter(Boolean);
+  return !!(aa.length&&bb.length&&!aa.some(n=>bb.includes(n)));
+}
 function candidateSimilarity(c){
-  if(c.doi){
-    const hit=state.records.find(r=>normalizeDoi(r.doi)===normalizeDoi(c.doi));
+  const doi=externalDoi(c.doi);
+  if(doi){
+    const hit=state.records.find(r=>externalDoi(r.doi)===doi);
     if(hit)return {status:'matched',score:1,record:hit};
   }
+  const title=externalTitle(c.title);
   let best=null;
-  state.records.filter(r=>r.category==='PRODUCAO_BIBLIOGRAFICA').forEach(r=>{
-    const s=jaccard(c.title||'',r.title||'') + (c.year&&r.year&&String(c.year)===String(r.year)?0.08:0);
-    if(!best||s>best.score)best={score:s,record:r};
-  });
-  if(best&&best.score>=.72)return {status:'matched',...best};
-  if(best&&best.score>=.5)return {status:'uncertain',...best};
-  return {status:'likely-new',score:best?.score||0,record:best?.record||null};
+  for(const r of state.records){
+    if(r.category!=='PRODUCAO_BIBLIOGRAFICA'||!title)continue;
+    const other=externalTitle(r.title);
+    if(!other)continue;
+    const sameYear=!!(c.year&&r.year&&String(c.year)===String(r.year));
+    const terms=new Set(title.split(' ')),target=new Set(other.split(' '));
+    const shared=[...terms].filter(t=>target.has(t)).length;
+    const score=Math.min(1,shared/(terms.size+target.size-shared)+(sameYear?.08:0));
+    if(score<.5&&best)continue;
+    const differentNumbers=(title.match(/\d+/g)||[]).join('/')!==(other.match(/\d+/g)||[]).join('/');
+    const conflict=!!(doi&&externalDoi(r.doi)&&doi!==externalDoi(r.doi));
+    const ambiguous=conflict||differentNumbers||!!(r.year&&c.year&&!sameYear);
+    const status=score<.5?'likely-new':score<.72||ambiguous?'uncertain':'matched';
+    if(!best||(status==='matched'&&best.status!=='matched')||(best.status!=='matched' &&score>best.score)||(best.status===status&&score>best.score))
+      best={status,score,record:r,doiConflict:conflict&&score>=.5};
+  }
+  return best||{status:'likely-new',score:0,record:null};
 }
 function addExternalCandidate(c){
   const key=[normalizeDoi(c.doi),normalizeTitle(c.title),String(c.year||'')].join('|');

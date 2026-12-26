@@ -1,7 +1,7 @@
-name: Android 2.0.1 - build e instalação com chave de teste
+name: Android 2.0.2 - build e instalação com chave de teste
 on:
   push:
-    branches: ["android/v2.0.1"]
+    branches: ["android/v2.0.2"]
 permissions:
   contents: read
 jobs:
@@ -10,8 +10,8 @@ jobs:
     timeout-minutes: 24
     env:
       ID: br.com.lattesassist.app
-      APK: dist/LattesAssist-2.0.1.apk
-      ASSETS_SHA256: 45dc1bc959ac75f19e9ce22960e583ca233d6b0ebd6d67644df7b56baa7b102f
+      APK: dist/LattesAssist-2.0.2.apk
+      ASSETS_SHA256: 306f2c8720d9863fd8412d1a670a4091d7183eaa1e52deedbb398f386d24dab5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -35,7 +35,7 @@ jobs:
           keytool -genkeypair -alias "$LA_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10 -keystore "$LA_KEYSTORE" -storetype PKCS12 -storepass:file "$LA_PASS_FILE" -dname 'CN=Ephemeral Android CI'
           bash buildtools/build.sh android/app/src/main dist
           buildtools/build-tools/aapt2 dump badging "$APK" > "$RUNNER_TEMP/manifest.txt"
-          grep -F "package: name='$ID' versionCode='2' versionName='2.0.1'" "$RUNNER_TEMP/manifest.txt"
+          grep -F "package: name='$ID' versionCode='3' versionName='2.0.2'" "$RUNNER_TEMP/manifest.txt"
           grep -E '^(minSdkVersion|targetSdkVersion|launchable-activity|uses-permission):' "$RUNNER_TEMP/manifest.txt"
           python3 - <<'PY'
           from hashlib import sha256

@@ -1,4 +1,4 @@
-const EXTERNAL_CURATION_VERSION='2.0.1-pop3';
+const EXTERNAL_CURATION_VERSION='2.0.2-pop3';
 
 function externalCandidateFingerprints(candidate){
   const out=[];
@@ -107,9 +107,9 @@ if(__renderExternalBeforeCuration){
   renderExternal=function(){const out=__renderExternalBeforeCuration.apply(this,arguments);installExternalDeleteButtons();renderExternalExclusionsControl();return out};
 }
 function pop3Branding(){
-  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v2.0.1 · Publish or Perish';
-  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v2.0.1';
-  const meta=document.querySelector('#rc5AccountStrip .rc5-meta div:last-child');if(meta)meta.textContent='v2.0.1';document.title='Lattes Assist v2.0.1';
+  const bp=document.querySelector('.brand p');if(bp)bp.textContent='curadoria curricular inteligente · v2.0.2 · Publish or Perish';
+  const gate=document.querySelector('#authGate .beta');if(gate)gate.textContent='v2.0.2';
+  const meta=document.querySelector('#rc5AccountStrip .rc5-meta div:last-child');if(meta)meta.textContent='v2.0.2';document.title='Lattes Assist v2.0.2';
 }
 
 globalThis.LattesExternalCuration={externalCandidateFingerprints,externalExclusionMatches};

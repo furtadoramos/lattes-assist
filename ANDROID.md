@@ -1,4 +1,4 @@
-# Lattes Assist para Android 2.0.1
+# Lattes Assist para Android 2.0.2
 
 Aplicativo híbrido para Android 8.0 (API 26) e versões posteriores, destino API 36 e identificador br.com.lattesassist.app. A atividade Android incorpora localmente a interface web da mesma revisão e os leitores de PDF e OCR em português. A versão web permanece na raiz deste projeto. A entrada por e-mail, as consultas bibliográficas e a transferência de dados exigem internet.
 

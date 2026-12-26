@@ -45,7 +45,7 @@ def run():
     if ev(js): return
     p.wait_for_timeout(80)
    raise RuntimeError(js)
-  wait("document.documentElement.dataset.loaded=='2.0.0'&&authReady")
+  wait("document.documentElement.dataset.loaded=='2.0.1'&&authReady")
   check('Links de privacidade e exclusão na entrada',p.locator('#authGate .laLegal a').count()==2)
   p.tap('#laReveal')
   check('Mostrar senha',p.locator('#authGatePassword').get_attribute('type')=='text')

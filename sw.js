@@ -1,7 +1,7 @@
 /* O armazenamento de caches é compartilhado por todas as páginas da origem.
    O caminho completo do escopo distingue a raiz, beta, rc e demais projetos. */
 'use strict';
-const VERSION = '2.0.0';
+const VERSION = '2.0.1';
 const BASE = new URL(self.registration.scope);
 const PREFIX = 'lattes-assist:shell:' + encodeURIComponent(BASE.pathname) + ':';
 const CURRENT = PREFIX + VERSION;
@@ -12,7 +12,7 @@ const numbered = (prefix, count, extension) => Array.from(
 const files = [
   'styles.css', 'rc6.css', 'mobile.css', 'bootstrap.js', 'install.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'vendor/supabase.js',
-  ...numbered('body-', 5, '.html'), ...numbered('app-', 45, '.js')
+  ...numbered('body-', 5, '.html'), ...numbered('app-', 46, '.js')
 ];
 const assets = new Map(files.map(name => {
   const key = url(name + '?v=' + VERSION);

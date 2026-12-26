@@ -10,4 +10,4 @@ A=android/app/src/main/assets/web
 mkdir -p "$A"
 cp -a web/. "$A/"
 cp -a offline/web/. "$A/"
-for path in "$A"/app-{01..45}.js "$A"/index.html "$A"/mobile.css "$A"/vendor/ocr; do test -e "$path";done
+for path in "$A"/app-{01..46}.js "$A"/index.html "$A"/mobile.css "$A"/vendor/ocr; do test -e "$path";done

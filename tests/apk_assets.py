@@ -33,7 +33,7 @@ with ZipFile(apk) as z, sync_playwright() as pw:
     p.on('pageerror',lambda e:errors.append(str(e)[:120]))
     p.goto(origin+'/web/index.html')
     for i in range(100):
-        if p.evaluate("document.documentElement.dataset.loaded==='2.0.0'&&authReady"): break
+        if p.evaluate("document.documentElement.dataset.loaded==='2.0.1'&&authReady"): break
         p.wait_for_timeout(110)
     else: raise RuntimeError((errors,failed,p.inner_text('body')[:230]))
     visible=p.is_visible('#authGateLogin')

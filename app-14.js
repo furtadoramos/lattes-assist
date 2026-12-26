@@ -134,7 +134,7 @@ function approveDoi(id){const a=state.articles.find(x=>x.id===id),u=state.update
 function showUpdate(id){const a=state.articles.find(x=>x.id===id),u=state.updates.find(x=>x.articleId===id);$('#dialogTitle').textContent='Correspondências do Crossref';$('#dialogBody').innerHTML=`<p><strong>Registro Lattes:</strong> ${esc(a.title)}</p>`+(u?.candidates||[]).map((c,i)=>`<div class="source"><div><strong>${i+1}. ${esc(c.title)}</strong><span class="small">DOI ${esc(c.doi)} · ano ${esc(c.year)} · similaridade ${(c.score*100).toFixed(0)}%</span></div></div>`).join('');$('#detailDialog').showModal()}
 function download(name,data,type='application/json'){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportAudit(){download('lattes-assist-auditoria.json',JSON.stringify({schema:'lattes-assist.audit.v1.6',cv:state.cv,generatedAt:new Date().toISOString(),findings:state.audit,reconciliation:state.documents.map(d=>({documentId:d.id,name:d.name,classification:d.classification,reconciliation:d.reconciliation}))},null,2))}
-function exportQueue(){download('lattes-assist-fila.json',JSON.stringify({schema:'lattes-assist.queue.v1.6',cv:state.cv,generatedAt:new Date().toISOString(),operations:state.queue},null,2))}
+function exportQueue(){if(!canReadWorkspace()||!state.queue.length)return;download('lattes-assist-fila.json',JSON.stringify({schema:'lattes-assist.queue.v1.6',cv:state.cv,generatedAt:new Date().toISOString(),operations:state.queue},null,2))}
 
 async function clearQueueAll(){
   if(!confirm('Limpar todas as operações pendentes?'))return;

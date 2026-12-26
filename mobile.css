@@ -193,3 +193,12 @@ body #authGate .laLegal a{font-size:13px}
   #documents .actions #docDemoBtn{font-size:13px}
   .formgrid label>input,.formgrid label>textarea{min-width:0}
 }
+
+/* Ações independentes da Fila. Limpeza separada das exportações. */
+#queueHeaderActions{display:grid;width:min(100%,420px);max-width:100%;flex:0 0 min(46%,420px);gap:9px;grid-template-columns:minmax(0,1fr)}
+#queueHeaderActions>.btn{display:flex;align-items:center;gap:10px;min-height:47px;justify-content:flex-start;text-align:left;line-height:1.32;white-space:normal;padding:12px 15px;overflow-wrap:anywhere}
+#queueHeaderActions>.btn::before{content:"";display:block;flex:0 0 20px;width:20px;height:20px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5'/%3E%3C/svg%3E") center / contain no-repeat}
+#queue .queueClear{display:flex;justify-content:flex-end;padding-top:20px;border-top:1px solid var(--line,#d5dfd8);margin-top:19px}
+#modalFilaXML{padding:0;width:min(100%,990px);max-width:100%;height:94vh;height:94dvh;max-height:100%;border:0;border-radius:16px;background:#faf9f4;overscroll-behavior:contain;overflow:auto}
+#modalFilaXML::backdrop{background:rgba(10,32,27,.65)}
+@media(max-width:900px){#queueHeaderActions{flex:auto;width:100%}#queue>.topbar{flex-direction:column;align-items:stretch}#queueHeaderActions>.btn{font-size:15px}#modalFilaXML{height:100vh;height:100dvh;border-radius:0}}

@@ -1,3 +1,4 @@
+const xmlExportFiles=new WeakMap();
 function installEncodingCompatibility(){
   const old=$('#xmlInput');
   if(old){
@@ -10,6 +11,7 @@ function installEncodingCompatibility(){
         const [info,revision]=await Promise.all([decodeXmlFile(f),sha256(f)]);
         if(generation!==xmlReadGeneration||!canReadWorkspace()||account!==cloudSession.user.id||previous!==state.cv)return;
         if(!parseLattes(info.text,f.name,revision))return;
+        if(state.cv&&revision&&state.cv.revision===revision)xmlExportFiles.set(state.cv,f);
         if(state.cv){state.cv.encoding=info.encoding;state.cv.encodingCorrected=info.corrected;state.cv.mojibakeBefore=info.mojibakeBefore;state.cv.mojibakeAfter=info.mojibakeAfter;persistParsed();renderAll();const meta=$('#cvMeta');if(meta)meta.textContent+=(meta.textContent?' · ':'')+encodingDiagnosticLabel(info)}
       }catch(err){alert(err.message)}
       finally{e.target.value=''}

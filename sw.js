@@ -1,7 +1,7 @@
 /* O armazenamento de caches é compartilhado por todas as páginas da origem.
    O caminho completo do escopo distingue a raiz, beta, rc e demais projetos. */
 'use strict';
-const VERSION = '2.0.1';
+const VERSION = '2.0.2';
 const BASE = new URL(self.registration.scope);
 const PREFIX = 'lattes-assist:shell:' + encodeURIComponent(BASE.pathname) + ':';
 const CURRENT = PREFIX + VERSION;

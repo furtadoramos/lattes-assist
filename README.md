@@ -1,6 +1,6 @@
-# Lattes Assist 2.0.1
+# Lattes Assist 2.0.2
 
-[Abrir](https://furtadoramos.github.io/lattes-assist/?v=2.0.1) · [Instalar pelo navegador](https://furtadoramos.github.io/lattes-assist/instalar.html?v=2.0.1) · [Recuperar acesso](https://furtadoramos.github.io/lattes-assist/?recover=1&v=2.0.1) · [Privacidade](https://furtadoramos.github.io/lattes-assist/privacidade.html) · [Atendimento e exclusão de conta](https://furtadoramos.github.io/lattes-assist/excluir-conta.html)
+[Abrir](https://furtadoramos.github.io/lattes-assist/?v=2.0.2) · [Instalar pelo navegador](https://furtadoramos.github.io/lattes-assist/instalar.html?v=2.0.2) · [Recuperar acesso](https://furtadoramos.github.io/lattes-assist/?recover=1&v=2.0.2) · [Privacidade](https://furtadoramos.github.io/lattes-assist/privacidade.html) · [Atendimento e exclusão de conta](https://furtadoramos.github.io/lattes-assist/excluir-conta.html)
 
 Ferramenta independente para conferir cópias do Currículo Lattes, organizar comprovantes e consultar referências bibliográficas. O titular decide o que enviar à [Plataforma Lattes do CNPq](https://lattes.cnpq.br/). Esta ferramenta não realiza submissões ao CNPq.
 
@@ -10,6 +10,10 @@ Em **10. Fila**, há dois comandos independentes.
 
 * **Exportar arquivo JSON** salva todas as operações aprovadas, inclusive as que o filtro de visualização oculta. O JSON pode conter trechos de comprovantes. Guarde-o em local privado.
 * **Exportar arquivo XML para a Plataforma Lattes** confere o arquivo de origem e o titular. Se necessário, selecione o mesmo XML da revisão. Abra os itens, complete os dados documentados, escolha o que incluir e baixe uma nova cópia do currículo completo. Uma operação de vínculo não cria um registro. O relatório lista o que ficou de fora e explica o motivo.
+
+Na edição 2.0.2, o nome do arquivo usa o identificador de 16 dígitos do XML, com a extensão .xml. Escolha outra pasta, sem sobrescrever o original. Retire qualquer sufixo automático, como (1).
+
+O aplicativo confere localmente elementos, ordem, obrigatoriedade e valores enumerados da [DTD publicada pelo CNPq](http://lmpl.cnpq.br/lmpl/Gramaticas/Curriculo/DTD/Fontes/LMPLCurriculo.DTD). Quando necessário, apresenta as diferenças antes da gravação. Na cópia compatível, somente após confirmação, omite atributos de exportações mais recentes ausentes dessa gramática e TIPO não informado de orientação concluída de mestrado. A cópia integral mantém os atributos de origem. Se houver outras divergências, consulte o relatório. A DTD pública pode diferir das regras do serviço em uso.
 
 A cópia contém dados pessoais. Conserve o original em segurança. A conferência local não garante o aceite do importador do CNPq. Compare o resultado na Plataforma Lattes antes de confirmar qualquer atualização. Se o currículo mudou, recomece a partir do XML atualizado. O menu 12 continua dedicado à comparação técnica.
 
